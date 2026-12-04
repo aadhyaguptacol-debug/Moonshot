@@ -67,13 +67,44 @@ struct MissionView: View {
                                     
                                     VStack(alignment: .leading) {
                                         Text(crewMember.astronaut.name)
+                                            .foregroundStyle(.white)
+                                            .font(.headline)
+                                        
+                                        Text(crewMember.role)
+                                            .foregroundStyle(.white.opacity(0.5))
                                     }
                                 }
+                                .padding(.horizontal)
                             }
                         }
                     }
                 }
+                .padding(.bottom)
+            }
+            .navigationTitle(mission.displayName)
+            .navigationBarTitleDisplayMode(.inline)
+            .background(.darkBackground)
+        }
+        
+        init(mission: Mission, astronaut: [String: Astronaut]) {
+            self.mission = mission
+            
+            self.crew = mission.crew.map { member in
+                if let astronaut = astronauts[member.name] {
+                    return CrewMember(role: member.role, astronaut: astronaut)
+                } else {
+                    fatalError("Missing \(member.name)")
+                }
             }
         }
     }
-}
+    
+    #Preview{
+        let missions: [Mission] =
+            Bundle.main.decode("missions.json")
+        let astronauts: [String: Astronaut] =
+        Bundle.main.decode("astronauts.json")
+        
+        return MissionView(mission: mission[0], astronauts: astronauts)
+            .preferredColorScheme(.dark)
+    }
